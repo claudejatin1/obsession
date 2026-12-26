@@ -1,6 +1,7 @@
 // The encounter director. Decides when something happens, avoids repeating itself between playthroughs,
 // restages the player's own deaths, and gives different players different evidence.
 import { STATES as S } from '../game-types.js';
+import { SCARES as JUMPS } from '../constants.js';
 import { Viewer, Cutter, Phantom } from './entities.js';
 
 // Set-piece scares. `c` = weight condition, `run` = what happens to player p.
@@ -50,8 +51,17 @@ export class Director {
     const all = s.alive(); const who = all.length > 1 && s.rng.chance(0.5) ? s.rng.sample(all, s.rng.int(1, all.length - 1)) : all; if (!who.includes(p)) who.push(p);
     for (const q of who) { s.emit({ e: 'echo', d }, q.id); s.award(q, 'echo'); s.sanity(q, -7); }
   }
+  // Jumpscares. Each player has a private clock, so nobody can count the seconds and in co-op only one person screams.
+  // They cost a little sanity and never health, and they stay out of real chases.
+  jump(p, dt) {
+    const s = this.s, span = Object.hasOwn(JUMPS, p.scares) ? JUMPS[p.scares] : JUMPS.normal; if (!span || s.chapter === 0) { p.jumpT = undefined; return; }
+    if (p.jumpT === undefined || p.jumpFor !== p.scares) { p.jumpFor = p.scares; p.jumpT = s.rng.range(span[0] * 0.6, span[1] * 0.8); } if ((p.jumpT -= dt) > 0) return;
+    if (s.entities.some((e) => e.present && !e.seenBy && [S.CHASING, S.HUNTING, S.ATTACKING].includes(e.state) && Math.hypot(e.x - p.x, e.z - p.z) < 24) || s.time - p.lastHit < 12) { p.jumpT = s.rng.range(6, 15); return; }
+    const kinds = p.hidden ? ['bang'] : ['face', 'turn', 'drop', 'dash', 'splice', 'bang'].filter((k) => !(p.jumps ?? []).includes(k)), k = s.rng.pick(kinds); p.jumps = [...(p.jumps ?? []), k].slice(-3);
+    p.jumpT = span[0] + (span[1] - span[0]) * s.rng.next() ** 1.4; this.next = Math.max(this.next, 7); s.emit({ e: 'jump', k }, p.id); s.sanity(p, -5);
+  }
   tick(dt) {
-    const s = this.s, all = s.alive(); if (!all.length) return;
+    const s = this.s, all = s.alive(); if (!all.length) return; for (const p of all) this.jump(p, dt);
     // The Viewer arrives from somewhere nobody can see, then walks.
     const v = this.viewer;
     if (v && v.state === S.DORMANT && (this.vt -= dt) <= 0) {

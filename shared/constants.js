@@ -22,6 +22,9 @@ export const DIFFICULTY = {
   midnight: { name: 'Midnight Showing', desc: 'It searches longer and checks lockers.', damage: 48, sense: 1.3,  speed: 1.06, cooldown: 0.7, drain: 1.3, sanity: 1.3, search: 16 },
 };
 
+// Seconds between jumpscares, picked at random each time. Every player chooses their own.
+export const SCARES = { off: null, rare: [150, 380], normal: [55, 210], often: [22, 90] };
+
 export const OUTFITS = {
   patron:        { name: 'The Patron',         level: 1, coat: 0x3a3f4a, trim: 0x1d1f26, hat: null,    desc: 'You came to see a film.' },
   usher:         { name: 'The Usher',          level: 2, coat: 0x6e1a20, trim: 0xc09a4a, hat: 'pillbox', desc: 'Eclipse staff uniform, 1987.' },

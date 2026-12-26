@@ -3,7 +3,7 @@ import { GameSession } from '../shared/sim/session.js';
 import { TICK_RATE, SNAPSHOT_RATE } from '../shared/constants.js';
 
 const STEP = 1 / TICK_RATE, EVERY = Math.round(TICK_RATE / SNAPSHOT_RATE);
-const GAME = new Set(['in', 'ins', 'loaded', 'use', 'light', 'item', 'puz', 'chat', 'mark']);
+const GAME = new Set(['in', 'ins', 'loaded', 'use', 'light', 'item', 'puz', 'chat', 'mark', 'pref']);
 
 export class HostedSession {
   constructor(room, { seed, difficulty, chapter, save, memory }) { this.room = room; this.sim = new GameSession({ seed, mode: 'coop', difficulty, chapter, save, memory }); this.save = save ?? this.sim.serialize(); this.memory = memory ?? null; this.n = 0; this.last = performance.now(); this.acc = 0; this.ended = false; }

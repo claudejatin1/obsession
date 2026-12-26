@@ -43,6 +43,8 @@ Then choose Multiplayer in the game and enter `wss://your-host`. Invite links ca
 | Mark a spot, chat, talk | X, T, V | CHAT, microphone setting |
 | Pause | Esc | II |
 
+Jumpscares arrive at random from chapter 1 on. Settings > Jumpscares sets how often: Off, Rare, Random or Frequent. They cost a little sanity, never health, and in co-op only the player being scared sees them.
+
 Touch buttons can be moved and resized in Settings. Browsers reserve Ctrl+W, so crouch with C if your browser closes the tab.
 
 ## What is in it
@@ -70,7 +72,7 @@ Dependencies: `ws` on the server. `three` 0.170 is vendored in `client/vendor` (
 ## Tests
 
 ```
-npm test                  # campaign, levels, enemies, deaths, saves, sockets
+npm test                  # campaign, any-order play, levels, enemies, jumpscares, deaths, saves, sockets
 npm run test:browser      # needs: npm i -D playwright
 ```
 

@@ -33,7 +33,7 @@ export const CHAPTERS = [
     { id: 'bow', text: 'Take your bow on the little stage', done: F('crimsonDone'), at: ['crimson', 'filmExit'] },
     { id: 'lift', text: 'Take the service lift to the street', done: (s) => s.levelId === 'streets', at: ['archive', 'liftUp'] } ] },
   { id: 4, name: 'The Director', tag: 'Chapter Four', level: 'streets', point: 'start', quote: 'Voss, E. Member number 0013.', steps: [
-    { id: 'evidence', text: (s) => 'Search Blackwood for evidence about Voss' + count(s, 'evidence', 3), done: T('evidence', 3) },
+    { id: 'evidence', text: (s) => 'Search Blackwood for evidence about Voss' + count(s, 'evidence', 3), done: (s) => s.flags.lockerOpen || (s.team.evidence ?? 0) >= 3 },
     { id: 'locker', text: 'Open the evidence locker at the police station', done: F('lockerOpen'), at: ['streets', 'evidenceLocker'] },
     { id: 'road', text: 'Follow Voss Road north to the house', done: (s) => s.levelId === 'house' || s.flags.campDone, at: ['streets', 'housePath'] },
     { id: 'study', text: 'Find the study combination among the photographs', done: F('studyOpen'), at: ['house', 'studyLock'] },
@@ -48,7 +48,7 @@ export const CHAPTERS = [
     { id: 'seat', text: 'Find your reserved seat in the main theatre', done: F('sat') },
     { id: 'behind', text: 'Go behind the screen by the stage door', done: (s) => s.levelId === 'negative', at: ['cinema', 'negPortal'] } ] },
   { id: 6, name: 'The Negative', tag: 'Chapter Six', level: 'negative', point: 'start', quote: '.TIXE ON SI EREHT', steps: [
-    { id: 'loop', text: 'Reach the end of the corridor', done: F('loopBroken') },
+    { id: 'loop', text: 'Reach the end of the corridor', done: (s) => s.flags.loopBroken || s.flags.anchorsDown },
     { id: 'anchors', text: (s) => `Stop the three projectors (${s.leverCount('anchor')}/3)`, done: F('anchorsDown') },
     { id: 'out', text: 'Step out through the screen', done: (s) => s.levelId === 'cinema', at: ['negative', 'finalPortal'] } ] },
   { id: 7, name: 'Final Screening', tag: 'Chapter Seven', level: 'cinema', point: 'booth', quote: 'YOUR SEAT IS ALREADY RESERVED.', steps: [

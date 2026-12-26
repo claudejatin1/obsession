@@ -21,7 +21,7 @@ export function buildLantern({ rng }) {
   [[9, 20.5], [49, 33], [21, 8]].forEach(([x, z], i) => { b.prop('lantern', x, z, 0); b.obj('lantern' + i, 'lever', x, z, { y: 1.4, group: 'lanterns', latch: true, prompt: 'Light the lantern' }); b.light(x, z, { y: 2, int: 2.4, range: 11, circuit: 'lantern' + i, kind: 'none' }); });
   for (const [x, z] of [[28.5, 48], [29, 27], [13, 30], [45, 28], [30, 12]]) b.light(x, z, { y: 4.6, int: 1.8, range: 13, circuit: 'always', kind: 'none', flicker: 0.12 });
   b.prop('sign', 29, 22.6, N); scatter(b, rng, 'square', ['papers', 'debris', 'puddle'], 8);
-  b.obj('filmExit', 'portal', 28.5, 53.6, { y: 1.3, to: 'cinema', point: 'theatre', when: 'lanternsLit', prompt: 'Leave the picture', gather: true, look: 'frameDoor', yaw: S });
+  b.obj('filmExit', 'portal', 28.5, 53.6, { y: 1.3, to: 'cinema', point: 'theatre', when: 'lanternsLit', needsTeam: ['archivekey', 1], needText: 'You cannot leave without the key. It is on the gravestone in the square', prompt: 'Leave the picture', gather: true, look: 'frameDoor', yaw: S });
   b.obj('archivekey', 'item', 29, 28.6, { y: 1.1, kind: 'archivekey', when: 'lanternsLit', prompt: 'Take the key from the gravestone' });
   b.obj('reel3', 'reel', 47.4, 19, { y: 0.84, reel: 3 }); b.obj('doc_title', 'doc', 28.5, 50, { y: 1.2, doc: 'lantern', prompt: 'Read the title card', look: 'card' });
   hideItems(b, rng, [[26.7, 45, 0.88], [42, 18, 0.82], [5, 27, 0.08], [53, 31.4, 0.08], [15, 10.8, 0.08]], [['bat1', 'battery'], ['med1', 'medkit'], ['tonic1', 'tonic']]);
@@ -52,7 +52,7 @@ export function buildCrimson({ rng }) {
   for (const id of ['longhall', 'studio', 'dressing', 'sewing', 'dorm', 'stage']) scatter(b, rng, id, ['papers', 'blood', 'glass', 'debris'], 6);
   hideItems(b, rng, [[9, 38.6, 0.08], [41, 39.4, 0.86], [32, 39.4, 0.86], [37, 21, 0.84], [40.4, 25.4, 0.9], [14.2, 14.4, 0.6], [22.9, 14.4, 0.6], [20.8, 4, 0.08], [4.4, 13, 0.08]], [['strip1', 'strip'], ['strip2', 'strip'], ['strip3', 'strip'], ['med1', 'medkit'], ['tonic1', 'tonic'], ['flash1', 'flash']]);
   b.obj('reel6', 'reel', 34.8, 3.4, { y: 0.1, reel: 6 }); b.obj('doc_crimson', 'doc', 28, 48, { y: 1.2, doc: 'crimson', look: 'card', prompt: 'Read the title card' });
-  b.obj('filmExit', 'portal', 28, 3.4, { y: 1.3, to: 'archive', point: 'chamber', needsTeam: ['strip', 3], needText: 'The stage door is a painted flat. The scene is missing three strips', prompt: 'Take your bow', gather: true, look: 'frameDoor', yaw: N });
+  b.obj('filmExit', 'portal', 28, 3.4, { y: 1.3, to: 'archive', point: 'chamber', needsTeam: ['strip', 3], needsUnless: 'crimsonDone', needText: 'The stage door is a painted flat. The scene is missing three strips', prompt: 'Take your bow', gather: true, look: 'frameDoor', yaw: N });
   b.script = {
     enter(s) { s.spawnFilm('seamstress', 36, 24); s.local.gel = 0; s.local.t = 0; },
     slow(s, dt) { s.local.t += dt; if (s.local.t > 13) { s.local.t = 0; s.local.gel ^= 1; s.emit({ e: 'gel', v: s.local.gel }); s.sound('gel', 28, 26, 2); } },

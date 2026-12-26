@@ -225,7 +225,7 @@ export class Level {
         if (di && dj && (!this.navOk(i + di, j, pass) || !this.navOk(i, j + dj, pass))) continue;
         const n = (j + dj) * nw + i + di, dr = this.navDoor[n];
         const c = gk + (di && dj ? 1.414 : 1) + (dr >= 0 && !this.doors[dr].isOpen ? 3 : 0);
-        if (stamp[n] === st && c >= gScore[n]) continue;
+        if (stamp[n] === st && c >= gScore[n] - 1e-3) continue; // the margin stops rounding ties from being queued for ever
         stamp[n] = st; gScore[n] = c; from[n] = k; heap.push(n, c + h(n));
       }
     }

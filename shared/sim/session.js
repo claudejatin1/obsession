@@ -1,6 +1,6 @@
 // The authoritative game. Runs on the Node server for co-op and inside the browser for solo play, so both modes
 // share the same rules. It never touches the DOM or the network: input arrives through handle(), output leaves through `out`.
-import { PLAYER, BTN, DIFFICULTY, INVENTORY_SLOTS, OUTFITS } from '../constants.js';
+import { PLAYER, BTN, DIFFICULTY, INVENTORY_SLOTS, OUTFITS, SCARES } from '../constants.js';
 import { ITEMS, MODES } from '../game-types.js';
 import { buildLevel } from '../levels/index.js';
 import { stepPlayer } from '../movement.js';
@@ -123,7 +123,7 @@ export class GameSession {
     if (p) { p.connected = true; p.loaded = false; p.loadT = 0; p.queue.length = 0; return p; }
     const sv = this.savedPlayers[prof.key ?? 'solo'] ?? {};
     p = { id, key: prof.key ?? 'solo', name: cleanText(prof.name, 16) || 'Patron', outfit: OUTFITS[prof.outfit] ? prof.outfit : 'patron', vx: 0, vz: 0, vy: 0, air: 0, stamina: 100, winded: false, queue: [], budget: 0, ack: 0, connected: true, loaded: false, loadT: 0,
-      health: sv.health ?? 100, sanity: sv.sanity ?? 100, battery: sv.battery ?? 100, light: false, beam: 0.5, inv: sv.inv ?? [{ kind: 'battery', n: 1 }], hidden: null, down: false, dead: false, downT: 0, rev: 0, trace: [], traceT: 0, lit: 0, lastHit: -99, examined: {}, noise: 0, step: 0, joined: this.time };
+      health: sv.health ?? 100, sanity: sv.sanity ?? 100, battery: sv.battery ?? 100, light: false, beam: 0.5, inv: sv.inv ?? [{ kind: 'battery', n: 1 }], hidden: null, down: false, dead: false, downT: 0, rev: 0, trace: [], traceT: 0, lit: 0, lastHit: -99, examined: {}, scares: 'normal', noise: 0, step: 0, joined: this.time };
     this.players.set(id, p); this.place(p, this.cp?.level === this.levelId ? this.cp.pos : this.spawn, this.players.size - 1);
     this.emit({ e: 'join', id, name: p.name }); return p;
   }
@@ -169,6 +169,7 @@ export class GameSession {
       case 'item': this.item(p, m.a, m.slot | 0); break;
       case 'puz': this.puzzle(p, String(m.id), m.d ?? {}, m.a); break;
       case 'chat': { const text = cleanText(m.m, 160); if (text) this.emit({ e: 'chat', id, name: p.name, text }); break; }
+      case 'pref': if (Object.hasOwn(SCARES, m.scares)) p.scares = m.scares; break;
       case 'mark': this.emit({ e: 'mark', id, x: Number(m.x) || 0, y: Number(m.y) || 0, z: Number(m.z) || 0 }); break;
     }
   }
@@ -187,7 +188,7 @@ export class GameSession {
     if (p.hidden) { this.unhide(p); return; }
     const o = this.level.objectById[id]; if (!o || !this.active(o) || !this.inReach(p, o)) return;
     const deny = (text) => { this.emit({ e: 'deny', text }, p.id); this.sound('locked', o.x, o.z, 0.7); };
-    if (o.needsTeam && (this.team[o.needsTeam[0]] ?? 0) < o.needsTeam[1]) return deny(o.needText + '.');
+    if (o.needsTeam && !this.flags[o.needsUnless] && (this.team[o.needsTeam[0]] ?? 0) < o.needsTeam[1]) return deny(o.needText + '.');
     if (o.needCircuit && !this.circuits[o.needCircuit]) return deny('No power.');
     const sc = this.level.script;
     switch (o.type) {
