@@ -46,7 +46,7 @@ export function buildCinema({ rng, chapter }) {
   b.room('roof', 60, 1, 22, 14, { y: 9, h: 1.1, floor: 'asphalt', wall: 'brick', outdoor: true, name: 'Rooftop', surface: 'wet' });
 
   // ---- openings -------------------------------------------------------------
-  b.door('frontDoors', 'z', 38, 70, 4, { style: 'double', h: 2.8 });
+  b.door('frontDoors', 'z', 38, 70, 4, { style: 'double', h: 2.8, locked: true });
   b.open('z', 37, 66, 6, { h: 3.2 });
   b.door('ticketDoor', 'x', 43, 61, 1);
   b.window('z', 38, 63, 4, { y0: 1.05, h: 2.2 });
@@ -79,6 +79,7 @@ export function buildCinema({ rng, chapter }) {
   b.light(29, 77, { y: 4.3, int: 2.2, range: 14, color: 0xffb46a, circuit: 'always', kind: 'street' });
   b.light(51, 77, { y: 4.3, int: 2, range: 14, color: 0xffb46a, circuit: 'always', kind: 'street', flicker: 0.4 });
   b.light(40, 72.4, { y: 3.7, int: 2.4, range: 12, color: 0xff5a3c, circuit: 'always', kind: 'neon', flicker: 0.15 });
+  b.light(33.2, 74, { y: 2.9, int: 2.6, range: 8, color: 0xffd08a, circuit: 'always', kind: 'none' });
   b.obj('ticket', 'item', 33.2, 73.12, { y: 1.18, kind: 'ticket', prompt: 'Take the ticket with your name on it', script: true });
   b.obj('doc_poster', 'doc', 35.5, 70.2, { y: 1.5, doc: 'poster', prompt: 'Look at the poster' });
   b.point('start', 40, 79.4, 0); b.zone('enter', 27, 51, 26, 13);
@@ -249,18 +250,20 @@ export function buildCinema({ rng, chapter }) {
 
   b.script = {
     enter(s) {
-      s.lockDoor('frontDoors', !!s.flags.inside);
+      // Nobody gets in without a ticket, and nobody gets out once they are in.
+      s.doorById('frontDoors').sealed = s.flags.inside ? 'It will not open.' : 'Tickets only. Yours is waiting at the red kiosk, to the left of these doors.';
+      s.lockDoor('frontDoors', !!s.flags.inside || !s.team.ticket); if (s.flags.inside || !s.team.ticket) s.openDoor('frontDoors', false, true);
       if (late) { s.circuit('main', true); s.circuit('screen', true); }
       if (s.flags.power) s.circuit('main', true); if (s.flags.projecting) s.circuit('screen', true);
       if (s.flags.blackout) { s.circuit('main', false); s.circuit('screen', false); }
     },
     take: {
-      ticket(s) { s.say('narr', 'SCREENING 001. ADMIT ONE. The name printed on the stub is yours.', 6); s.sound('neon', 40, 71); s.openDoor('frontDoors', true); s.screen('title'); },
+      ticket(s) { s.say('narr', 'SCREENING 001. ADMIT ONE. The name printed on the stub is yours.', 6); s.sound('neon', 40, 71); s.lockDoor('frontDoors', false); s.openDoor('frontDoors', true); s.screen('title'); },
       film13(s) { s.set('filmFetched'); s.say('narr', 'It is frame 13. You are in it, standing exactly where you are standing now.', 6); s.screen('live'); },
     },
     zone: {
       enter(s, p) {
-        if (!s.flags.inside) { s.set('inside'); s.openDoor('frontDoors', false); s.lockDoor('frontDoors', true); s.sound('slam', 40, 70, 3); s.cine('doors'); s.say('narr', 'The doors lock behind you.', 4); }
+        if (!s.flags.inside) { s.set('inside'); s.doorById('frontDoors').sealed = 'It will not open.'; s.bringInside(); s.openDoor('frontDoors', false); s.lockDoor('frontDoors', true); s.sound('slam', 40, 70, 3); s.cine('doors'); s.say('narr', 'The doors lock behind you.', 4); }
       },
       theatre(s) {
         if (s.flags.projecting && !s.flags.audience && s.chapter === 2) { s.set('audience'); s.cine('audience'); s.screen('viewer'); s.sound('stinger', 40, 20, 2); s.say('voss', 'Please. Remain seated. Three of you are still breathing.', 6); }

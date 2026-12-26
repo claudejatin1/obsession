@@ -17,7 +17,7 @@ const GROUPS = { lanterns: ['lantern0', 'lantern1', 'lantern2'], anchor: ['ancho
 export class GameSession {
   /** @param {{seed:string,mode?:string,difficulty?:string,chapter?:number,save?:object,memory?:object}} o */
   constructor(o) {
-    const sv = o.save;
+    let sv = o.save;
     this.seed = String(sv?.seed ?? o.seed ?? Date.now()); this.mode = o.mode ?? MODES.SOLO;
     this.diffId = DIFFICULTY[sv?.difficulty ?? o.difficulty] ? (sv?.difficulty ?? o.difficulty) : 'standard'; this.diff = DIFFICULTY[this.diffId];
     this.rng = new Rng(this.seed + ':live:' + (sv?.time ?? 0));
@@ -26,6 +26,8 @@ export class GameSession {
     this.chapter = Math.max(0, Math.min(7, sv?.chapter ?? o.chapter ?? 0)); this.step = 0;
     const base = sv ?? { ...seedChapter(this.chapter), taken: [], doors: {}, reels: [] };
     this.flags = { ...base.flags }; this.team = { ...base.team }; this.taken = new Set(base.taken); this.doorState = structuredClone(base.doors ?? {}); this.reels = new Set(base.reels);
+    // Early saves could be locked inside the cinema without a ticket. Send those players back out to collect it.
+    if (sv && this.chapter === 0 && this.flags.inside && !this.team.ticket) { delete this.flags.inside; sv = { ...sv, level: 'cinema', pos: 'start' }; }
     this.puzzles = {}; this.levers = {}; this.projectors = {}; this.circuits = {};
     this.stats = { deaths: 0, revives: 0, flashes: 0, mistakes: 0, ...sv?.stats };
     this.savedPlayers = sv?.players ?? {};
@@ -111,6 +113,8 @@ export class GameSession {
     p.yaw = at.yaw ?? 0; p.pitch = 0; p.y = this.level.floorY(p.x, p.z); p.vx = p.vz = p.vy = p.air = 0; p.hidden = null; p.queue.length = 0; p.room = null; p.trace = [];
     this.teleported(p);
   }
+  // The front doors lock for good, so anybody still on the street comes in with the group.
+  bringInside() { let i = 0; for (const p of this.players.values()) if (p.z > 69.5 && this.levelId === 'cinema') { this.place(p, { x: 40, z: 66.5, yaw: 0 }, i++); this.emit({ e: 'fade' }, p.id); } }
   teleported(p) { p.warp = (p.warp ?? 0) + 1; }
 
   // ---- players -----------------------------------------------------------------------
@@ -120,7 +124,7 @@ export class GameSession {
     const sv = this.savedPlayers[prof.key ?? 'solo'] ?? {};
     p = { id, key: prof.key ?? 'solo', name: cleanText(prof.name, 16) || 'Patron', outfit: OUTFITS[prof.outfit] ? prof.outfit : 'patron', vx: 0, vz: 0, vy: 0, air: 0, stamina: 100, winded: false, queue: [], budget: 0, ack: 0, connected: true, loaded: false, loadT: 0,
       health: sv.health ?? 100, sanity: sv.sanity ?? 100, battery: sv.battery ?? 100, light: false, beam: 0.5, inv: sv.inv ?? [{ kind: 'battery', n: 1 }], hidden: null, down: false, dead: false, downT: 0, rev: 0, trace: [], traceT: 0, lit: 0, lastHit: -99, examined: {}, noise: 0, step: 0, joined: this.time };
-    this.players.set(id, p); this.place(p, this.spawn, this.players.size - 1);
+    this.players.set(id, p); this.place(p, this.cp?.level === this.levelId ? this.cp.pos : this.spawn, this.players.size - 1);
     this.emit({ e: 'join', id, name: p.name }); return p;
   }
   removePlayer(id) { const p = this.players.get(id); if (!p) return; this.savedPlayers[p.key] = this.packPlayer(p); this.players.delete(id); this.emit({ e: 'leave', id, name: p.name }); }

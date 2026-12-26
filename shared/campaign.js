@@ -5,7 +5,7 @@ const count = (s, k, n) => ` (${Math.min(n, s.team[k] ?? 0)}/${n})`;
 
 export const CHAPTERS = [
   { id: 0, name: 'The Invitation', tag: 'Prologue', level: 'cinema', point: 'start', quote: 'SCREENING 001. ADMIT ONE.', steps: [
-    { id: 'ticket', text: 'Collect your ticket from the kiosk', done: (s) => (s.team.ticket ?? 0) > 0, at: ['cinema', 'ticket'] },
+    { id: 'ticket', text: 'Collect your ticket from the red kiosk, left of the front doors', done: (s) => (s.team.ticket ?? 0) > 0, at: ['cinema', 'ticket'] },
     { id: 'inside', text: 'Enter the Eclipse', done: F('inside'), at: ['cinema', 'frontDoors'] } ] },
   { id: 1, name: 'After Hours', tag: 'Chapter One', level: 'cinema', point: 'lobby', quote: 'Patrons are reminded that the building is empty.', steps: [
     { id: 'light', text: 'Find a light. Try the ticket booth', done: T('flashlight'), at: ['cinema', 'flashlight'] },
