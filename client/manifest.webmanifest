@@ -1,0 +1,1 @@
+{ "name": "The Final Screening", "short_name": "Final Screening", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#070405", "theme_color": "#070405", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

@@ -1,0 +1,12 @@
+# One-click co-op server on Render. The free plan sleeps when idle and does not keep the database between deploys.
+services:
+  - type: web
+    name: final-screening-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
