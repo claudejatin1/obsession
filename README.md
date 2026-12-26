@@ -6,10 +6,7 @@ Solo play needs only a static host such as GitHub Pages. Co-op for two to four p
 
 ## Play it on GitHub Pages
 
-There is no build step. In **Settings > Pages**, pick either:
-
-- **Source: GitHub Actions**. The included workflow publishes every push to `main`.
-- **Source: Deploy from a branch**, then `main` and `/ (root)`.
+There is no build step. In **Settings > Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
 
 The game opens at `https://<user>.github.io/<repo>/`.
 
