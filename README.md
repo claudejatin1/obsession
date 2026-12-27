@@ -10,6 +10,12 @@ There is no build step. In **Settings > Pages**, set Source to **Deploy from a b
 
 The game opens at `https://<user>.github.io/<repo>/`.
 
+## Install it
+
+On the [live page](https://claudejatin1.github.io/obsession/), choose **Install app** or **Add to Home screen** in the browser menu. On an iPhone use Share, then *Add to Home Screen*. The game gets its own icon, opens full screen and works offline. Co-op still needs a connection.
+
+`manifest.webmanifest`, `icons/` and `sw.js` in `client/` make this work. `sw.js` fetches new files whenever there is a connection, so it needs no change when the game is updated.
+
 ## Run it locally
 
 Node 22.13 or newer.
